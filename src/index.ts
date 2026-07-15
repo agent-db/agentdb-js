@@ -1,0 +1,131 @@
+/**
+ * agentdb
+ *
+ * Pure JSON-LD SDK for admin operations.
+ * Only accepts and returns schema.org compliant JSON-LD.
+ *
+ * @example
+ * ```typescript
+ * import { AdminClient } from 'agentdb';
+ *
+ * const client = new AdminClient({
+ *   baseUrl: 'https://api.example.com',
+ *   apiKey: 'your-api-key'
+ * });
+ *
+ * // Create an organization (JSON-LD in, JSON-LD out)
+ * const response = await client.send({
+ *   '@context': 'https://schema.org',
+ *   '@type': 'CreateAction',
+ *   object: {
+ *     '@type': 'Organization',
+ *     name: 'Acme Corp',
+ *     additionalType: 'Business',
+ *     address: {
+ *       '@type': 'PostalAddress',
+ *       addressCountry: 'US',
+ *       addressRegion: 'CA'
+ *     },
+ *     additionalProperty: [
+ *       { '@type': 'PropertyValue', name: 'business_type', value: 'Corporation' }
+ *     ]
+ *   }
+ * });
+ *
+ * // Create a team
+ * const teamResponse = await client.send({
+ *   '@context': 'https://schema.org',
+ *   '@type': 'CreateAction',
+ *   object: {
+ *     '@type': 'Organization',
+ *     name: 'Engineering Team',
+ *     additionalType: 'Team',
+ *     parentOrganization: {
+ *       '@type': 'Organization',
+ *       '@id': response.result['@id']
+ *     }
+ *   }
+ * });
+ *
+ * // Search for workspaces
+ * const searchResponse = await client.send({
+ *   '@context': 'https://schema.org',
+ *   '@type': 'SearchAction',
+ *   object: {
+ *     '@type': 'Organization',
+ *     additionalType: 'Workspace',
+ *     isAccessibleForFree: true
+ *   }
+ * });
+ * ```
+ *
+ * @packageDocumentation
+ */
+
+// =============================================================================
+// Client
+// =============================================================================
+
+export { AdminClient, AdminSdkError } from "./client";
+export type {
+  AdminClientConfig,
+  RequestOptions,
+  JsonLdObject,
+  JsonLdAction,
+  JsonLdResponse,
+} from "./client";
+
+// =============================================================================
+// Entity Types (for reference when constructing JSON-LD)
+// =============================================================================
+
+export type {
+  // Enums (canonical API values)
+  OrganizationType, // 'Self' | 'Person' | 'Business' | 'Agent' | 'Workspace' | 'Public' | 'Team'
+  BusinessType, // 'Individual' | 'Corporation' | 'Partnership' | 'SoleProprietorship' | 'Llc' | 'Nonprofit' | 'Cooperative' | 'Other'
+  AppType,
+  ZoneEnum,
+  Permission,
+  AppMembershipRole,
+  OrganizationMembershipRole,
+  // Entity Types (DB schema)
+  Organization,
+  Team,
+  Workspace,
+  Agent,
+  App,
+  User,
+  AppApiKey,
+  OrganizationApiKey,
+} from "./types";
+
+// =============================================================================
+// JSON Schema Definitions
+// =============================================================================
+
+export {
+  actionSchemas,
+  createActionSchema,
+  updateActionSchema,
+  deleteActionSchema,
+  findActionSchema,
+  searchActionSchema,
+  inviteActionSchema,
+  acceptActionSchema,
+  listenActionSchema,
+  subscribeActionSchema,
+  scheduleActionSchema,
+} from "./schemas/actions";
+
+// =============================================================================
+// Utilities
+// =============================================================================
+
+export { universalFetch, get, post, put, patch, del } from "./utils/fetch";
+export type { FetchOptions, FetchResponse, FetchError } from "./utils/fetch";
+
+// =============================================================================
+// Default Export
+// =============================================================================
+
+export { AdminClient as default } from "./client";
