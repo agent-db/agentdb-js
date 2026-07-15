@@ -7,9 +7,34 @@
   "types": "./dist/types/index.d.ts",
   "exports": {
     ".": {
+      "types": "./dist/types/index.d.ts",
       "import": "./dist/esm/index.js",
-      "require": "./dist/cjs/index.js",
-      "types": "./dist/types/index.d.ts"
+      "require": "./dist/cjs/index.js"
+    },
+    "./core": {
+      "types": "./dist/types/core/index.d.ts",
+      "import": "./dist/esm/core/index.js",
+      "require": "./dist/cjs/core/index.js"
+    },
+    "./admin": {
+      "types": "./dist/types/admin/index.d.ts",
+      "import": "./dist/esm/admin/index.js",
+      "require": "./dist/cjs/admin/index.js"
+    },
+    "./side-apis": {
+      "types": "./dist/types/side-apis/index.d.ts",
+      "import": "./dist/esm/side-apis/index.js",
+      "require": "./dist/cjs/side-apis/index.js"
+    },
+    "./manifest": {
+      "types": "./dist/types/manifest/index.d.ts",
+      "import": "./dist/esm/manifest/index.js",
+      "require": "./dist/cjs/manifest/index.js"
+    },
+    "./e2e": {
+      "types": "./dist/types/e2e/index.d.ts",
+      "import": "./dist/esm/e2e/index.js",
+      "require": "./dist/cjs/e2e/index.js"
     }
   },
   "files": [
@@ -20,7 +45,12 @@
     "build:esm": "tsc -p tsconfig.esm.json",
     "build:cjs": "tsc -p tsconfig.cjs.json",
     "build:types": "tsc -p tsconfig.types.json",
-    "test": "jest",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "prettier --check \"src/**/*.ts\" \"test/*.cjs\" \"scripts/*.cjs\"",
+    "check:no-deps": "node -e \"const p=require('./package.json'); if (p.dependencies && Object.keys(p.dependencies).length) { console.error('agentdb must have zero runtime dependencies'); process.exit(1); }\"",
+    "pretest": "npm run check:no-deps && npm run clean && npm run build",
+    "test": "node --test test/*.test.cjs",
+    "e2e": "npm run build && node scripts/run-e2e.cjs",
     "clean": "rm -rf dist",
     "prepublishOnly": "npm run clean && npm run build"
   },
@@ -38,6 +68,7 @@
   "license": "MIT",
   "devDependencies": {
     "@types/node": "^20.0.0",
+    "prettier": "^3.9.5",
     "typescript": "^5.0.0"
   },
   "engines": {
@@ -45,4 +76,3 @@
   },
   "sideEffects": false
 }
-

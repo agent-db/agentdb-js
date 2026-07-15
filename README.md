@@ -1,7 +1,23 @@
 # agentdb
 
-Pure JSON-LD SDK for admin operations. **Only accepts and returns schema.org
-compliant JSON-LD** - no convenience methods, just direct JSON-LD input/output.
+Framework-free SDK for the AgentDB API. **Only accepts and returns schema.org
+compliant JSON-LD** on the unified `POST /api/action` endpoint, plus the
+explicit, labeled list of side APIs. Zero runtime dependencies; no React.
+
+## Modules
+
+| Import | Contents |
+| --- | --- |
+| `agentdb` | `AdminClient` (pure JSON-LD in/out) + everything in `core` and `admin` |
+| `agentdb/core` | transport types, redaction (`redactDeep`, leak heuristics), transcript contract, JSON-LD response helpers (`extractItems`, `findPropertyValue`) |
+| `agentdb/admin` | `BootstrapClient` — typed flows: OTP `LoginAction`, organizations by `additionalType`, `JoinAction`, workspace API keys, agent lifecycle (`regeneratePairingToken`) |
+| `agentdb/side-apis` | agent pairing (`/api/agents/pair`) and token rotation (`/api/agents/token`) |
+| `agentdb/manifest` | secret-free connection manifest build + `assertNoSecrets` leak guard |
+| `agentdb/e2e` | internal/external automated test sequences (CI verifiers; API calls only) |
+
+`manifest`, `side-apis`, and `e2e` are subpath-only so app bundles never pay
+for them by accident. Headless dual E2E against a live stack: `npm run e2e`
+(requires `OTP_DEV_ECHO=true`; override the target with `AGENTDB_BASE_URL`).
 
 ## Installation
 

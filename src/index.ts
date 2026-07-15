@@ -125,6 +125,40 @@ export { universalFetch, get, post, put, patch, del } from "./utils/fetch";
 export type { FetchOptions, FetchResponse, FetchError } from "./utils/fetch";
 
 // =============================================================================
+// Core module (redaction, transcript contract, JSON-LD response helpers)
+// =============================================================================
+
+export {
+  asArray,
+  CONTEXT,
+  extractItems,
+  findPropertyValue,
+} from "./core/jsonld";
+export type { ActionResult, OrgSummary } from "./core/jsonld";
+export {
+  isOpaqueToken,
+  isSecretString,
+  JWT_ANYWHERE_RE,
+  JWT_EXACT_RE,
+  OTP_RE,
+  redactDeep,
+  SECRET_PROPERTY_NAMES,
+  stringLeaves,
+  UUID_RE,
+} from "./core/redact";
+export type { LogEntry, LogFn, Transport } from "./core/transcript";
+
+// =============================================================================
+// Admin module (typed flows over POST /api/action)
+// =============================================================================
+
+export { BootstrapClient } from "./admin/bootstrap-client";
+
+// `manifest`, `side-apis`, and `e2e` are subpath-only imports
+// (agentdb/manifest, agentdb/side-apis, agentdb/e2e) so app bundles never
+// pay for them by accident.
+
+// =============================================================================
 // Default Export
 // =============================================================================
 
