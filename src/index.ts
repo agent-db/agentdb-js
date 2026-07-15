@@ -163,6 +163,12 @@ export type { LogEntry, LogFn, Transport } from "./core/transcript";
 export { BillingClient } from "./admin/billing-client";
 export type { CostCeilingStatus } from "./admin/billing-client";
 export { BootstrapClient } from "./admin/bootstrap-client";
+export { OrgAdminClient } from "./admin/org-admin";
+export type {
+  AgentDetail,
+  ApiKeySummary,
+  MemberSummary,
+} from "./admin/org-admin";
 
 // `manifest`, `side-apis`, and `e2e` are subpath-only imports
 // (agentdb/manifest, agentdb/side-apis, agentdb/e2e) so app bundles never
