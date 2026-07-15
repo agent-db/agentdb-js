@@ -4,4 +4,6 @@
  * memberships, workspace API keys, and agent-lifecycle instruments.
  */
 
+export { BillingClient } from "./billing-client";
+export type { CostCeilingStatus } from "./billing-client";
 export { BootstrapClient } from "./bootstrap-client";

@@ -160,6 +160,8 @@ export type { LogEntry, LogFn, Transport } from "./core/transcript";
 // Admin module (typed flows over POST /api/action)
 // =============================================================================
 
+export { BillingClient } from "./admin/billing-client";
+export type { CostCeilingStatus } from "./admin/billing-client";
 export { BootstrapClient } from "./admin/bootstrap-client";
 
 // `manifest`, `side-apis`, and `e2e` are subpath-only imports
