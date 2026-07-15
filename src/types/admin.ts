@@ -44,7 +44,11 @@ export type BusinessType =
  * @see adminschema.graphql AppType
  */
 export type AppType =
-  "DataSet" | "Organization" | "SoftwareApplication" | "WebElement" | "WebSite";
+  | "DataSet"
+  | "Organization"
+  | "SoftwareApplication"
+  | "WebElement"
+  | "WebSite";
 
 /**
  * Zone enum
@@ -63,7 +67,11 @@ export type Permission = "Read" | "ReadWrite" | "Write";
  * @see adminschema.graphql AppMembershipRole
  */
 export type AppMembershipRole =
-  "Admin" | "Member" | "Owner" | "Registered" | "Visitor";
+  | "Admin"
+  | "Member"
+  | "Owner"
+  | "Registered"
+  | "Visitor";
 
 /**
  * Organization membership role enum

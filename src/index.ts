@@ -129,6 +129,14 @@ export type { FetchOptions, FetchResponse, FetchError } from "./utils/fetch";
 // =============================================================================
 
 export {
+  ENVIRONMENT_ALLOWLIST,
+  isAcceptableBaseUrl,
+  isLocalhostUrl,
+} from "./core/environments";
+export type { EnvironmentOption } from "./core/environments";
+export { classifyStatus, retryAfterSeconds } from "./core/errors";
+export type { HttpErrorKind } from "./core/errors";
+export {
   asArray,
   CONTEXT,
   extractItems,

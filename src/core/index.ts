@@ -11,6 +11,14 @@ export type {
   JsonLdResponse,
   RequestOptions,
 } from "../client";
+export {
+  ENVIRONMENT_ALLOWLIST,
+  isAcceptableBaseUrl,
+  isLocalhostUrl,
+} from "./environments";
+export type { EnvironmentOption } from "./environments";
+export { classifyStatus, retryAfterSeconds } from "./errors";
+export type { HttpErrorKind } from "./errors";
 export { asArray, CONTEXT, extractItems, findPropertyValue } from "./jsonld";
 export type { ActionResult, OrgSummary } from "./jsonld";
 export {

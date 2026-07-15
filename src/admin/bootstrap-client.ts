@@ -20,10 +20,7 @@ import { redactDeep } from "../core/redact";
 import { LogFn, Transport } from "../core/transcript";
 
 export class BootstrapClient {
-  constructor(
-    public readonly baseUrl: string,
-    private readonly log: LogFn
-  ) {}
+  constructor(public readonly baseUrl: string, private readonly log: LogFn) {}
 
   private async post(
     path: string,
