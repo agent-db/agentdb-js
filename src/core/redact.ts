@@ -68,7 +68,15 @@ export function redactDeep(v: unknown): unknown {
       const namedSecret =
         SECRET_PROPERTY_NAMES.has(k) ||
         (k === "value" && pvName != null && SECRET_PROPERTY_NAMES.has(pvName));
-      if (namedSecret && typeof val === "string" && val.length > 0) {
+      // Any non-empty primitive under a secret-named key is masked — a
+      // numeric OTP echo must not slip through just because it isn't a
+      // string.
+      if (
+        namedSecret &&
+        (typeof val === "number" ||
+          typeof val === "bigint" ||
+          (typeof val === "string" && val.length > 0))
+      ) {
         out[k] = "•••redacted•••";
       } else {
         out[k] = redactDeep(val);

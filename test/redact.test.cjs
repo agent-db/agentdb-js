@@ -51,6 +51,16 @@ test("redactDeep masks by property name, including PropertyValue rows", () => {
   assert.equal(out.instrument[0].name, "key");
 });
 
+test("redactDeep masks non-string primitives under secret-named keys", () => {
+  const out = redactDeep({
+    instrument: [{ "@type": "PropertyValue", name: "code", value: 123456 }],
+    count: 42,
+  });
+  assert.equal(out.instrument[0].value, MASK);
+  // Numbers under non-secret keys pass through untouched.
+  assert.equal(out.count, 42);
+});
+
 test("redactDeep is a deep copy, not a mutation", () => {
   const input = { token: FAKE_JWT };
   redactDeep(input);
