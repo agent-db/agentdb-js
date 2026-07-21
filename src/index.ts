@@ -182,6 +182,28 @@ export type {
   MemberSummary,
 } from "./admin/org-admin";
 
+// =============================================================================
+// Ecosystem module (A2A/MCP-shaped projections: skills, tools, agent cards)
+// =============================================================================
+
+export {
+  agentCardFromProfile,
+  buildChooseAction,
+  EcosystemClient,
+  skillFromTerm,
+  skillsFromPack,
+  toolFromOption,
+  toolsFromEntity,
+} from "./ecosystem";
+export type {
+  AgentCard,
+  AgentSkill,
+  JsonSchemaProperty,
+  McpToolDescriptor,
+  SkillScope,
+  ToolTargetRef,
+} from "./ecosystem";
+
 // `manifest`, `side-apis`, and `e2e` are subpath-only imports
 // (agentdb/manifest, agentdb/side-apis, agentdb/e2e) so app bundles never
 // pay for them by accident.
