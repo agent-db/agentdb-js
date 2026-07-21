@@ -25,10 +25,16 @@ export class BootstrapClient {
   private async post(
     path: string,
     body: unknown,
-    opts: { token?: string; label: string; transport: Transport }
+    opts: {
+      token?: string;
+      label: string;
+      transport: Transport;
+      headers?: Record<string, string>;
+    }
   ): Promise<ActionResult> {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
+      ...(opts.headers ?? {}),
     };
     if (opts.token) headers.Authorization = `Bearer ${opts.token}`;
     let status = 0;
@@ -68,11 +74,17 @@ export class BootstrapClient {
     };
   }
 
-  action(body: unknown, label: string, token?: string): Promise<ActionResult> {
+  action(
+    body: unknown,
+    label: string,
+    token?: string,
+    extraHeaders?: Record<string, string>
+  ): Promise<ActionResult> {
     return this.post("/api/action", body, {
       token,
       label,
       transport: "jsonld-action",
+      headers: extraHeaders,
     });
   }
 

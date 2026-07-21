@@ -17,6 +17,7 @@
 
 import {
   ActionResult,
+  asArray,
   CONTEXT,
   findPropertyValue,
   OrgSummary,
@@ -45,6 +46,26 @@ export interface ApiKeySummary {
   id: string;
   name?: string;
   [key: string]: unknown;
+}
+
+/** One team target of a FULL-tier invitation (Role + memberOf). */
+export interface InviteTeamTarget {
+  teamId: string;
+  role: "OWNER" | "ADMIN" | "MEMBER";
+}
+
+/** A pending/decided invitation row (mapInvitation node, parsed). */
+export interface InvitationSummary {
+  id: string;
+  email?: string;
+  recipientOrgId?: string;
+  roleName?: string;
+  /** "GUEST" for guest-tier invitations, otherwise "FULL". */
+  tier: "GUEST" | "FULL";
+  targetWorkspaceOrgId?: string;
+  expiresAt?: string;
+  /** Revoked invitations keep their row (provenance) with isActive=false. */
+  isActive: boolean;
 }
 
 export class OrgAdminClient {
@@ -216,6 +237,119 @@ export class OrgAdminClient {
         instrument: { "@type": "Role", roleName: role },
       },
       `Invite ${invitedOrgId} as ${role}`,
+      token
+    );
+  }
+
+  /**
+   * FULL-tier email invitation (Team & Service Discovery FR-A2): the
+   * invitee gets full membership plus edges into the given teams. Each
+   * target rides as a schema.org Role node with `memberOf`. The server
+   * re-validates that the caller administers every target team.
+   */
+  inviteFullByEmail(
+    token: string,
+    inviterOrgId: string,
+    email: string,
+    targets: InviteTeamTarget[]
+  ): Promise<ActionResult> {
+    return this.client.action(
+      {
+        "@context": CONTEXT,
+        "@type": "InviteAction",
+        agent: { "@type": "Organization", "@id": inviterOrgId },
+        recipient: { "@type": "Person", email },
+        ...(targets.length > 0
+          ? {
+              object: targets.map((t) => ({
+                "@type": "Role",
+                roleName: t.role,
+                memberOf: { "@type": "Organization", "@id": t.teamId },
+              })),
+            }
+          : { instrument: { "@type": "Role", roleName: "MEMBER" } }),
+      },
+      `Invite ${email} (full membership, ${targets.length} team target(s))`,
+      token
+    );
+  }
+
+  /**
+   * GUEST-tier email invitation (FR-A2): fenced to exactly one workspace,
+   * always role MEMBER — discriminated by `additionalType:
+   * "GuestInvitation"` with the workspace as the acting organization.
+   */
+  inviteGuestByEmail(
+    token: string,
+    workspaceOrgId: string,
+    email: string
+  ): Promise<ActionResult> {
+    return this.client.action(
+      {
+        "@context": CONTEXT,
+        "@type": "InviteAction",
+        additionalType: "GuestInvitation",
+        agent: { "@type": "Organization", "@id": workspaceOrgId },
+        recipient: { "@type": "Person", email },
+        instrument: { "@type": "Role", roleName: "MEMBER" },
+      },
+      `Invite ${email} as guest of workspace ${workspaceOrgId}`,
+      token
+    );
+  }
+
+  /** Invitations sent by an organization (SearchAction on InviteAction). */
+  async listInvitations(
+    token: string,
+    orgId: string
+  ): Promise<ActionResult & { invitations?: InvitationSummary[] }> {
+    const res = await this.client.action(
+      {
+        "@context": CONTEXT,
+        "@type": "SearchAction",
+        object: {
+          "@type": "InviteAction",
+          agent: { "@type": "Organization", "@id": orgId },
+        },
+      },
+      "List organization invitations",
+      token
+    );
+    const rows: any[] = Array.isArray(res.data?.result) ? res.data.result : [];
+    return {
+      ...res,
+      invitations: rows.map((node) => ({
+        id: String(node?.["@id"] ?? ""),
+        email: node?.recipient?.email
+          ? String(node.recipient.email)
+          : undefined,
+        recipientOrgId: node?.recipient?.["@id"]
+          ? String(node.recipient["@id"])
+          : undefined,
+        roleName: node?.object?.roleName
+          ? String(node.object.roleName)
+          : undefined,
+        tier: asArray<any>(node?.additionalType).includes("GuestInvitation")
+          ? ("GUEST" as const)
+          : ("FULL" as const),
+        targetWorkspaceOrgId: findPropertyValue(node, "targetWorkspaceOrgId"),
+        expiresAt: node?.endTime ? String(node.endTime) : undefined,
+        // Revoked rows are kept as provenance anchors; only isActive ones
+        // are pending. The PropertyValue may carry a boolean or a string.
+        isActive: findPropertyValue(node, "isActive") !== "false",
+      })),
+    };
+  }
+
+  /** Pre-acceptance revoke (FR-A4) — DeleteAction on the InviteAction. */
+  revokeInvitation(token: string, invitationId: string): Promise<ActionResult> {
+    return this.client.action(
+      {
+        "@context": CONTEXT,
+        "@type": "DeleteAction",
+        object: { "@type": "InviteAction", "@id": invitationId },
+      },
+      "Revoke organization invitation",
       token
     );
   }

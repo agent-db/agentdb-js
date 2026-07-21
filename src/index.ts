@@ -163,10 +163,22 @@ export type { LogEntry, LogFn, Transport } from "./core/transcript";
 export { BillingClient } from "./admin/billing-client";
 export type { CostCeilingStatus } from "./admin/billing-client";
 export { BootstrapClient } from "./admin/bootstrap-client";
+export {
+  DIRECTORY_MAX_CATALOG_ENTRIES,
+  DIRECTORY_MAX_DESCRIPTOR_CHARS,
+  DirectoryClient,
+} from "./admin/directory-client";
+export type {
+  DirectoryServiceSummary,
+  JoinRequestSummary,
+  ServiceProfileInput,
+} from "./admin/directory-client";
 export { OrgAdminClient } from "./admin/org-admin";
 export type {
   AgentDetail,
   ApiKeySummary,
+  InvitationSummary,
+  InviteTeamTarget,
   MemberSummary,
 } from "./admin/org-admin";
 
