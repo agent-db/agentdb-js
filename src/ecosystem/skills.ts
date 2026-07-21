@@ -91,7 +91,7 @@ export function skillsFromPack(pack: unknown): AgentSkill[] {
   const terms = Array.isArray(p.hasDefinedTerm)
     ? p.hasDefinedTerm
     : Array.isArray(pack)
-      ? (pack as unknown[])
-      : [];
+    ? (pack as unknown[])
+    : [];
   return terms.map(skillFromTerm).filter((s): s is AgentSkill => s !== null);
 }

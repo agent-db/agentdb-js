@@ -113,8 +113,8 @@ export function toolsFromEntity(entity: unknown): McpToolDescriptor[] {
   const options = Array.isArray(e.potentialAction)
     ? e.potentialAction
     : e.potentialAction
-      ? [e.potentialAction]
-      : [];
+    ? [e.potentialAction]
+    : [];
   const target = {
     id: typeof e["@id"] === "string" ? e["@id"] : undefined,
     identifier: typeof e.identifier === "string" ? e.identifier : undefined,
