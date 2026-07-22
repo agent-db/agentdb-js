@@ -168,6 +168,53 @@ test("buildChooseAction nests dotted params and targets by identifier", () => {
   });
 });
 
+test("buildChooseAction rejects prototype-polluting parameter paths", () => {
+  const [tool] = toolsFromEntity(carrierEntity);
+  for (const evil of [
+    "__proto__.polluted",
+    "constructor.prototype.polluted",
+    "object.__proto__.polluted",
+  ]) {
+    assert.throws(
+      () => buildChooseAction(tool, { [evil]: "yes" }),
+      /unsafe parameter path/,
+      `expected "${evil}" to be rejected`
+    );
+  }
+  // Object.prototype is untouched by the rejected attempts.
+  assert.equal({}.polluted, undefined);
+});
+
+// A pattern-only PVS (no numeric bounds) projects a string prop with the
+// regex carried through as `pattern` — the previously-untested branch of
+// schemaFromPvs.
+test("toolsFromEntity projects a pattern-only PVS to a string prop with pattern", () => {
+  const patternEntity = {
+    "@type": "Thing",
+    identifier: "coupon-1",
+    potentialAction: [
+      {
+        "@type": "RegisterAction",
+        actionStatus: "PotentialActionStatus",
+        name: "Redeem coupon",
+        "object-input": {
+          "@type": "PropertyValueSpecification",
+          description: "Coupon code",
+          valueName: "object.code",
+          valuePattern: "^[A-Z0-9]{8}$",
+          valueRequired: true,
+        },
+      },
+    ],
+  };
+  const [tool] = toolsFromEntity(patternEntity);
+  const prop = tool.inputSchema.properties["object.code"];
+  assert.equal(prop.type, "string");
+  assert.equal(prop.pattern, "^[A-Z0-9]{8}$");
+  assert.equal(prop.minimum, undefined);
+  assert.deepEqual(tool.inputSchema.required, ["object.code"]);
+});
+
 // ── Agent cards (A2A AgentCard shape) ───────────────────────────────────
 
 test("agentCardFromProfile projects catalog entries to skills[]", () => {

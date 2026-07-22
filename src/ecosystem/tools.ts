@@ -39,6 +39,19 @@ function localType(value: unknown): string {
   return String(value ?? "").replace(/^schema:/, "");
 }
 
+/**
+ * Path segments that must never be walked into: assigning through them
+ * mutates the prototype chain instead of the target object (prototype
+ * pollution). Parameter names originate from PVS `valueName`, which is
+ * authored by whoever created the advertised entity — untrusted input to
+ * an SDK consumer — so the guard is mandatory, not defensive polish.
+ */
+const UNSAFE_PATH_SEGMENTS = new Set(["__proto__", "prototype", "constructor"]);
+
+function hasUnsafeSegment(param: string): boolean {
+  return param.split(".").some((seg) => UNSAFE_PATH_SEGMENTS.has(seg));
+}
+
 function verbFromActionType(actionType: string): string {
   return actionType.replace(/Action$/, "").toLowerCase() || actionType;
 }
@@ -91,6 +104,9 @@ export function toolFromOption(
       typeof pvs.valueName === "string" && pvs.valueName.length > 0
         ? pvs.valueName
         : key.replace(/-input$/, "");
+    // Drop any prototype-polluting valueName so the descriptor can't carry a
+    // dangerous key downstream into buildChooseAction.
+    if (hasUnsafeSegment(param)) continue;
     properties[param] = schemaFromPvs(pvs);
     if (pvs.valueRequired === true) required.push(param);
   }
@@ -129,7 +145,8 @@ export function toolsFromEntity(entity: unknown): McpToolDescriptor[] {
  * Build the `ChooseAction` envelope for a descriptor + filled values.
  * Dotted parameter names ("object.orderQuantity") nest into the
  * `actionOption`; `objectType` (e.g. "OrderItem") types the nested object
- * when the materialized action requires it.
+ * when the materialized action requires it. Parameter names containing a
+ * prototype-polluting segment are rejected.
  */
 export function buildChooseAction(
   descriptor: McpToolDescriptor,
@@ -140,11 +157,20 @@ export function buildChooseAction(
     "@type": descriptor.actionType,
   };
   for (const [param, value] of Object.entries(values)) {
+    if (hasUnsafeSegment(param)) {
+      throw new Error(
+        `buildChooseAction: unsafe parameter path "${param}" (prototype-polluting segment)`
+      );
+    }
     const path = param.split(".");
     let cursor = actionOption;
     for (let i = 0; i < path.length - 1; i++) {
       const seg = path[i];
-      if (!cursor[seg] || typeof cursor[seg] !== "object") {
+      if (
+        !Object.prototype.hasOwnProperty.call(cursor, seg) ||
+        typeof cursor[seg] !== "object" ||
+        cursor[seg] === null
+      ) {
         cursor[seg] = {};
       }
       cursor = cursor[seg] as Record<string, unknown>;
