@@ -4,6 +4,14 @@
   "publishConfig": {
     "access": "public"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/agent-db/agentdb-js.git"
+  },
+  "homepage": "https://github.com/agent-db/agentdb-js#readme",
+  "bugs": {
+    "url": "https://github.com/agent-db/agentdb-js/issues"
+  },
   "description": "AgentDB SDK - framework-free schema.org JSON-LD client for the full AgentDB API",
   "main": "./dist/cjs/index.js",
   "module": "./dist/esm/index.js",
