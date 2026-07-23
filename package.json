@@ -1,6 +1,9 @@
 {
-  "name": "agentdb",
+  "name": "@agent-db/client",
   "version": "1.0.0",
+  "publishConfig": {
+    "access": "public"
+  },
   "description": "AgentDB SDK - framework-free schema.org JSON-LD client for the full AgentDB API",
   "main": "./dist/cjs/index.js",
   "module": "./dist/esm/index.js",
@@ -8,31 +11,37 @@
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
+      "node": "./dist/cjs/index.js",
       "import": "./dist/esm/index.js",
       "require": "./dist/cjs/index.js"
     },
     "./core": {
       "types": "./dist/types/core/index.d.ts",
+      "node": "./dist/cjs/core/index.js",
       "import": "./dist/esm/core/index.js",
       "require": "./dist/cjs/core/index.js"
     },
     "./admin": {
       "types": "./dist/types/admin/index.d.ts",
+      "node": "./dist/cjs/admin/index.js",
       "import": "./dist/esm/admin/index.js",
       "require": "./dist/cjs/admin/index.js"
     },
     "./side-apis": {
       "types": "./dist/types/side-apis/index.d.ts",
+      "node": "./dist/cjs/side-apis/index.js",
       "import": "./dist/esm/side-apis/index.js",
       "require": "./dist/cjs/side-apis/index.js"
     },
     "./manifest": {
       "types": "./dist/types/manifest/index.d.ts",
+      "node": "./dist/cjs/manifest/index.js",
       "import": "./dist/esm/manifest/index.js",
       "require": "./dist/cjs/manifest/index.js"
     },
     "./e2e": {
       "types": "./dist/types/e2e/index.d.ts",
+      "node": "./dist/cjs/e2e/index.js",
       "import": "./dist/esm/e2e/index.js",
       "require": "./dist/cjs/e2e/index.js"
     }

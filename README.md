@@ -1,4 +1,4 @@
-# agentdb
+# @agent-db/client
 
 Framework-free SDK for the AgentDB API. **Only accepts and returns schema.org
 compliant JSON-LD** on the unified `POST /api/action` endpoint, plus the
@@ -6,14 +6,14 @@ explicit, labeled list of side APIs. Zero runtime dependencies; no React.
 
 ## Modules
 
-| Import              | Contents                                                                                                                                                            |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `agentdb`           | `AdminClient` (pure JSON-LD in/out) + everything in `core` and `admin`                                                                                              |
-| `agentdb/core`      | transport types, redaction (`redactDeep`, leak heuristics), transcript contract, JSON-LD response helpers (`extractItems`, `findPropertyValue`)                     |
-| `agentdb/admin`     | `BootstrapClient` — typed flows: OTP `LoginAction`, organizations by `additionalType`, `JoinAction`, workspace API keys, agent lifecycle (`regeneratePairingToken`) |
-| `agentdb/side-apis` | agent pairing (`/api/agents/pair`) and token rotation (`/api/agents/token`)                                                                                         |
-| `agentdb/manifest`  | secret-free connection manifest build + `assertNoSecrets` leak guard                                                                                                |
-| `agentdb/e2e`       | internal/external automated test sequences (CI verifiers; API calls only)                                                                                           |
+| Import                       | Contents                                                                                                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@agent-db/client`           | `AdminClient` (pure JSON-LD in/out) + everything in `core` and `admin`                                                                                              |
+| `@agent-db/client/core`      | transport types, redaction (`redactDeep`, leak heuristics), transcript contract, JSON-LD response helpers (`extractItems`, `findPropertyValue`)                     |
+| `@agent-db/client/admin`     | `BootstrapClient` — typed flows: OTP `LoginAction`, organizations by `additionalType`, `JoinAction`, workspace API keys, agent lifecycle (`regeneratePairingToken`) |
+| `@agent-db/client/side-apis` | agent pairing (`/api/agents/pair`) and token rotation (`/api/agents/token`)                                                                                         |
+| `@agent-db/client/manifest`  | secret-free connection manifest build + `assertNoSecrets` leak guard                                                                                                |
+| `@agent-db/client/e2e`       | internal/external automated test sequences (CI verifiers; API calls only)                                                                                           |
 
 `manifest`, `side-apis`, and `e2e` are subpath-only so app bundles never pay for
 them by accident. Headless dual E2E against a live stack: `npm run e2e`
@@ -22,17 +22,17 @@ them by accident. Headless dual E2E against a live stack: `npm run e2e`
 ## Installation
 
 ```bash
-npm install agentdb
+npm install @agent-db/client
 # or
-yarn add agentdb
+yarn add @agent-db/client
 # or
-pnpm add agentdb
+pnpm add @agent-db/client
 ```
 
 ## Quick Start
 
 ```typescript
-import { AdminClient } from "agentdb";
+import { AdminClient } from "@agent-db/client";
 
 const client = new AdminClient({
   baseUrl: "https://api.example.com",
@@ -401,13 +401,13 @@ import type {
   OrganizationType, // 'Self' | 'Person' | 'Business' | 'Agent' | 'Workspace' | 'Public' | 'Team'
   BusinessType, // 'Individual' | 'Corporation' | 'Partnership' | 'SoleProprietorship' | 'Llc' | 'Nonprofit' | 'Cooperative' | 'Other'
   Permission, // 'Read' | 'ReadWrite' | 'Write'
-} from "agentdb";
+} from "@agent-db/client";
 ```
 
 ## Error Handling
 
 ```typescript
-import { AdminClient, AdminSdkError } from "agentdb";
+import { AdminClient, AdminSdkError } from "@agent-db/client";
 
 try {
   const response = await client.send({
